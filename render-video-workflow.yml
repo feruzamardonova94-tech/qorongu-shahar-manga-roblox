@@ -1,0 +1,36 @@
+# Bu faylni GitHub web interfeysida .github/workflows/render-video.yml yo'liga ko'chiring:
+# Actions -> New workflow -> set up a workflow yourself -> nomini .github/workflows/render-video.yml deb yozing
+# va shu fayldagi barcha kodni joylashtirib Commit qiling.
+name: Render Video (MP4)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core python3-pip
+          pip install --break-system-packages pillow numpy || pip install pillow numpy
+      - name: Render MP4
+        run: python3 render_video.py qorongu-shahar-1-qism.mp4
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qorongu-shahar-1-qism-video
+          path: qorongu-shahar-1-qism.mp4
+      - name: Release MP4
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: video-1-qism
+          name: Qorong'u Shahar - 1-qism (MP4)
+          files: qorongu-shahar-1-qism.mp4
